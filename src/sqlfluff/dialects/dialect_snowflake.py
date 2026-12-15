@@ -7836,23 +7836,28 @@ class CreateDbtProjectStatementSegment(BaseSegment):
         Ref("ObjectReferenceSegment"),
         Sequence(
             "FROM",
-            Ref("QuotedLiteralSegment"),
+            # A stage path (eg. @my_db.my_schema.my_stage, as the Snowflake CLI
+            # sends it) or a quoted source location.
+            OneOf(Ref("StagePath"), Ref("QuotedLiteralSegment")),
             optional=True,
         ),
-        Ref("CommentEqualsClauseSegment", optional=True),
-        Sequence(
-            "DBT_VERSION",
-            Ref("EqualsSegment"),
-            Ref("NumericLiteralSegment"),
-            optional=True,
+        AnySetOf(
+            Ref("CommentEqualsClauseSegment"),
+            Sequence(
+                "DBT_VERSION",
+                Ref("EqualsSegment"),
+                OneOf(Ref("NumericLiteralSegment"), Ref("QuotedLiteralSegment")),
+            ),
+            Sequence(
+                "DEFAULT_TARGET",
+                Ref("EqualsSegment"),
+                OneOf(Ref("ObjectReferenceSegment"), Ref("QuotedLiteralSegment")),
+            ),
+            Ref("ExternalAccessIntegrationsEqualsSegment"),
+            Sequence("GIT_COMMIT", Ref("EqualsSegment"), Ref("QuotedLiteralSegment")),
+            Sequence("GIT_BRANCH", Ref("EqualsSegment"), Ref("QuotedLiteralSegment")),
+            Sequence("GIT_URL", Ref("EqualsSegment"), Ref("QuotedLiteralSegment")),
         ),
-        Sequence(
-            "DEFAULT_TARGET",
-            Ref("EqualsSegment"),
-            Ref("ObjectReferenceSegment"),
-            optional=True,
-        ),
-        Ref("ExternalAccessIntegrationsEqualsSegment", optional=True),
     )
 
 
